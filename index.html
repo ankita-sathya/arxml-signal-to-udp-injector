@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arxml-signal-to-udp-injector</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            background-color: #282828;
+            border: none;
+            color: #d4d4d4;
+            padding: 10px;
+            width: 100%;
+        }
+        button {
+            background-color: #555;
+            border: none;
+            color: #d4d4d4;
+            padding: 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>arxml-signal-to-udp-injector</h1>
+    <textarea id="input" rows="10">
+[
+    {"name": "EngineSpeed", "value": 2000},
+    {"name": "ThrottlePosition", "value": 50}
+]
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+    <script>
+        function parseArxml(signals) {
+            return signals.reduce((acc, signal) => {
+                acc[signal.name] = signal.value;
+                return acc;
+            }, {});
+        }
+
+        function buildUdpFrame(signalName, signalValue, sourceEcu, targetEcu) {
+            return {
+                source: sourceEcu,
+                target: targetEcu,
+                signal: signalName,
+                value: signalValue
+            };
+        }
+
+        function injectUdpFrame(udpFrame) {
+            return udpFrame;
+        }
+
+        function runDemo() {
+            const input = document.getElementById('input').value;
+            const signals = JSON.parse(input);
+            const sourceEcu = 'ECU1';
+            const targetEcu = 'ECU2';
+
+            const parsedSignals = parseArxml(signals);
+            const udpFrames = Object.entries(parsedSignals).reduce((acc, [name, value]) => {
+                acc[name] = buildUdpFrame(name, value, sourceEcu, targetEcu);
+                return acc;
+            }, {});
+            const injectedFrames = Object.entries(udpFrames).reduce((acc, [name, frame]) => {
+                acc[name] = injectUdpFrame(frame);
+                return acc;
+            }, {});
+
+            document.getElementById('output').textContent = JSON.stringify(injectedFrames, null, 2);
+        }
+
+        document.getElementById('run').addEventListener('click', runDemo);
+        runDemo();
+    </script>
+</body>
+</html>
